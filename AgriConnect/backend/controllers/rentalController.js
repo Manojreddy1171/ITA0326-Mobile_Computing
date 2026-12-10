@@ -858,7 +858,7 @@ const getProviderDetails = (req, res) => {
 
                 FROM equipment
 
-                WHERE provider_id = ?
+                WHERE (provider_id = ? OR provider_id = ?)
 
                 ORDER BY equipment_name ASC
 
@@ -867,7 +867,7 @@ const getProviderDetails = (req, res) => {
 
             db.query(
                 equipmentQuery,
-                [providerId],
+                [provider.provider_id, provider.user_id],
                 (equipmentError, equipmentResults) => {
 
                     if (equipmentError) {
@@ -1904,7 +1904,7 @@ const createEquipment = (req, res) => {
 
             const insertValues = [
 
-                provider.provider_id,
+                provider.user_id,
 
                 equipmentName,
 

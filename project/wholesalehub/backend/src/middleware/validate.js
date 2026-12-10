@@ -21,13 +21,15 @@ const validate = (schema) => (req, res, next) => {
 };
 
 // Auth schemas
+const passwordSchema = z.string().min(8).regex(/^(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&*])/, {
+  message: 'Password must have uppercase, number and special character',
+});
+
 const registerSchema = z.object({
   body: z.object({
     name: z.string().min(2).max(100),
     email: z.string().email(),
-    password: z.string().min(8).regex(/^(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&*])/, {
-      message: 'Password must have uppercase, number and special character',
-    }),
+    password: passwordSchema,
     role: z.enum(['buyer', 'seller']),
     phone: z.string().optional(),
     business_name: z.string().optional(),
@@ -41,6 +43,22 @@ const loginSchema = z.object({
   body: z.object({
     email: z.string().email(),
     password: z.string().min(1),
+  }),
+});
+
+const forgotPasswordSchema = z.object({
+  body: z.object({
+    email: z.string().email(),
+  }),
+});
+
+const resetPasswordSchema = z.object({
+  body: z.object({
+    email: z.string().email(),
+    code: z.string().trim().regex(/^\d{6}$/, {
+      message: 'Reset code must be 6 digits',
+    }),
+    new_password: passwordSchema,
   }),
 });
 
@@ -111,6 +129,8 @@ module.exports = {
   validate,
   registerSchema,
   loginSchema,
+  forgotPasswordSchema,
+  resetPasswordSchema,
   createProductSchema,
   createOfferSchema,
   respondOfferSchema,

@@ -1,6 +1,6 @@
 const cron = require('node-cron');
-const { query } = require('../db');
-const { closePool } = require('../routes/pools');
+const { query } = require('./db');
+const { closePool } = require('./routes/pools');
 
 // Run every 5 minutes - expire old offers
 const expireOffers = cron.schedule('*/5 * * * *', async () => {

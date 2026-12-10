@@ -5,6 +5,7 @@ const path = require("path");
 const {
     registerUser,
     loginUser,
+    forgotPassword,
     getMyDistrict,
     heartbeat,
     getOnlineStatus
@@ -55,6 +56,8 @@ router.post(
 );
 
 router.post("/login", loginUser);
+
+router.post("/forgot-password", forgotPassword);
 
 router.get("/my-district/:userId", getMyDistrict);
 

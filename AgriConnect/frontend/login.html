@@ -503,6 +503,119 @@
 
         }
 
+        /* =================================================
+           FORGOT PASSWORD LINK & MODAL
+        ================================================= */
+
+        .password-label-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 7px;
+        }
+
+        .password-label-row label {
+            margin-bottom: 0;
+        }
+
+        .forgot-link {
+            background: none;
+            border: none;
+            color: #2e7d32;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            padding: 0;
+        }
+
+        .forgot-link:hover {
+            text-decoration: underline;
+        }
+
+        .forgot-modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .forgot-modal-overlay.open {
+            display: flex;
+        }
+
+        .forgot-modal {
+            width: 100%;
+            max-width: 460px;
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 18px;
+            padding: 28px 32px;
+            box-shadow: 0 14px 40px rgba(0, 0, 0, 0.28);
+            position: relative;
+        }
+
+        [data-theme="dark"] .forgot-modal {
+            background: #1e293b;
+            color: #f1f5f9;
+        }
+
+        [data-theme="dark"] .forgot-modal h2 {
+            color: #4ade80;
+        }
+
+        [data-theme="dark"] .forgot-modal label {
+            color: #e2e8f0;
+        }
+
+        [data-theme="dark"] .forgot-modal-sub {
+            color: #94a3b8;
+        }
+
+        .forgot-modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 6px;
+        }
+
+        .forgot-modal h2 {
+            color: #1b5e20;
+            font-size: 22px;
+        }
+
+        .forgot-close-btn {
+            background: transparent;
+            border: none;
+            font-size: 22px;
+            line-height: 1;
+            color: #666;
+            cursor: pointer;
+            padding: 4px 8px;
+        }
+
+        .forgot-close-btn:hover {
+            color: #111;
+        }
+
+        .forgot-modal-sub {
+            color: #666;
+            font-size: 13px;
+            margin-bottom: 18px;
+        }
+
+        #forgotMessage {
+            margin-top: 12px;
+            text-align: center;
+            font-size: 13px;
+            font-weight: bold;
+            min-height: 18px;
+            line-height: 18px;
+        }
+
     </style>
 
     <link rel="stylesheet" href="assets/agri-theme-lang.css">
@@ -626,9 +739,22 @@
 
             <div class="form-group">
 
-                <label for="password">
-                    Password
-                </label>
+                <div class="password-label-row">
+
+                    <label for="password">
+                        Password
+                    </label>
+
+                    <button
+                        type="button"
+                        class="forgot-link"
+                        id="forgotPasswordBtn"
+                        onclick="openForgotModal()"
+                    >
+                        Forgot password?
+                    </button>
+
+                </div>
 
                 <div class="password-wrapper">
 
@@ -698,6 +824,103 @@
 
     </div>
 
+
+    <!-- =================================================
+         FORGOT PASSWORD MODAL
+    ================================================= -->
+
+    <div
+        id="forgotModal"
+        class="forgot-modal-overlay"
+        onclick="if (event.target === this) closeForgotModal();"
+    >
+        <div class="forgot-modal">
+            <div class="forgot-modal-header">
+                <h2>Reset Password</h2>
+                <button
+                    type="button"
+                    class="forgot-close-btn"
+                    onclick="closeForgotModal()"
+                    aria-label="Close"
+                >
+                    &times;
+                </button>
+            </div>
+            <p class="forgot-modal-sub">
+                Enter your account email or phone number along with the admin default password to set a new password.
+            </p>
+
+            <form id="forgotPasswordForm">
+                <div class="form-group">
+                    <label for="forgotIdentifier">Email or Phone Number</label>
+                    <input
+                        type="text"
+                        id="forgotIdentifier"
+                        placeholder="Enter email or phone number"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="forgotAdminPassword">Admin Default Password</label>
+                    <div class="password-wrapper">
+                        <input
+                            type="password"
+                            id="forgotAdminPassword"
+                            placeholder="Enter admin default password"
+                            required
+                        >
+                        <button
+                            type="button"
+                            class="toggle-password"
+                            onclick="toggleFieldVisibility('forgotAdminPassword', this)"
+                        >
+                            Show
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="forgotNewPassword">New Password</label>
+                    <div class="password-wrapper">
+                        <input
+                            type="password"
+                            id="forgotNewPassword"
+                            placeholder="Enter new password (min 6 chars)"
+                            required
+                        >
+                        <button
+                            type="button"
+                            class="toggle-password"
+                            onclick="toggleFieldVisibility('forgotNewPassword', this)"
+                        >
+                            Show
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="forgotConfirmPassword">Confirm New Password</label>
+                    <input
+                        type="password"
+                        id="forgotConfirmPassword"
+                        placeholder="Re-enter new password"
+                        required
+                    >
+                </div>
+
+                <button
+                    type="submit"
+                    class="login-button"
+                    id="forgotSubmitBtn"
+                >
+                    Reset Password
+                </button>
+
+                <div id="forgotMessage"></div>
+            </form>
+        </div>
+    </div>
 
 
     <!-- =================================================
@@ -887,6 +1110,11 @@
 
             identifierInput.placeholder =
                 "Enter admin email";
+
+            const forgotBtn = document.getElementById("forgotPasswordBtn");
+            if (forgotBtn) {
+                forgotBtn.style.display = "none";
+            }
 
         }
 
@@ -2780,6 +3008,107 @@
                 "select-role.html";
 
         }
+
+
+        /* =================================================
+           FORGOT PASSWORD MODAL HANDLERS
+        ================================================= */
+
+        const forgotModal = document.getElementById("forgotModal");
+        const forgotForm = document.getElementById("forgotPasswordForm");
+        const forgotIdentifierInput = document.getElementById("forgotIdentifier");
+        const forgotAdminPasswordInput = document.getElementById("forgotAdminPassword");
+        const forgotNewPasswordInput = document.getElementById("forgotNewPassword");
+        const forgotConfirmPasswordInput = document.getElementById("forgotConfirmPassword");
+        const forgotSubmitBtn = document.getElementById("forgotSubmitBtn");
+        const forgotMessage = document.getElementById("forgotMessage");
+
+        function toggleFieldVisibility(inputId, btn) {
+            const input = document.getElementById(inputId);
+            if (!input) return;
+            const isHidden = input.type === "password";
+            input.type = isHidden ? "text" : "password";
+            btn.textContent = isHidden ? "Hide" : "Show";
+        }
+
+        function openForgotModal() {
+            forgotIdentifierInput.value = identifierInput.value.trim();
+            forgotAdminPasswordInput.value = "";
+            forgotNewPasswordInput.value = "";
+            forgotConfirmPasswordInput.value = "";
+            forgotMessage.textContent = "";
+            forgotModal.classList.add("open");
+        }
+
+        function closeForgotModal() {
+            forgotModal.classList.remove("open");
+        }
+
+        forgotForm.addEventListener("submit", async function (e) {
+            e.preventDefault();
+            forgotMessage.textContent = "";
+
+            const identifierVal = forgotIdentifierInput.value.trim();
+            const adminPasswordVal = forgotAdminPasswordInput.value;
+            const newPasswordVal = forgotNewPasswordInput.value;
+            const confirmPasswordVal = forgotConfirmPasswordInput.value;
+
+            if (newPasswordVal.length < 6) {
+                forgotMessage.textContent = "New password must be at least 6 characters.";
+                forgotMessage.style.color = "red";
+                return;
+            }
+
+            if (newPasswordVal !== confirmPasswordVal) {
+                forgotMessage.textContent = "Passwords do not match.";
+                forgotMessage.style.color = "red";
+                return;
+            }
+
+            forgotSubmitBtn.disabled = true;
+            forgotSubmitBtn.textContent = "Resetting...";
+
+            try {
+                const res = await fetch("/api/auth/forgot-password", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        identifier: identifierVal,
+                        role: role || "",
+                        adminPassword: adminPasswordVal,
+                        newPassword: newPasswordVal
+                    })
+                });
+
+                let data = {};
+                try {
+                    data = await res.json();
+                } catch (_) {
+                    data = {};
+                }
+
+                if (res.ok && data.success) {
+                    forgotMessage.textContent = data.message || "Password updated!";
+                    forgotMessage.style.color = "green";
+                    identifierInput.value = identifierVal;
+                    passwordInput.value = "";
+                    setTimeout(() => {
+                        closeForgotModal();
+                        message.textContent = "Password reset successful. Please log in with your new password.";
+                        message.style.color = "green";
+                    }, 900);
+                } else {
+                    forgotMessage.textContent = data.message || "Failed to reset password.";
+                    forgotMessage.style.color = "red";
+                }
+            } catch (err) {
+                forgotMessage.textContent = "Unable to connect to the server.";
+                forgotMessage.style.color = "red";
+            } finally {
+                forgotSubmitBtn.disabled = false;
+                forgotSubmitBtn.textContent = "Reset Password";
+            }
+        });
 
 
     </script>

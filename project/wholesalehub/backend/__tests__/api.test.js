@@ -69,6 +69,20 @@ describe('Auth API', () => {
       .send({ name: 'Bad', email: 'bad@test.in', password: 'password', role: 'buyer' });
     expect(res.status).toBe(422);
   });
+
+  it('POST /api/auth/forgot-password - validates email format', async () => {
+    const res = await request(app)
+      .post('/api/auth/forgot-password')
+      .send({ email: 'not-an-email' });
+    expect(res.status).toBe(422);
+  });
+
+  it('POST /api/auth/reset-password - rejects invalid code format', async () => {
+    const res = await request(app)
+      .post('/api/auth/reset-password')
+      .send({ email: 'anil@buyer.in', code: '123', new_password: 'NewPassword@1' });
+    expect(res.status).toBe(422);
+  });
 });
 
 describe('Products API', () => {

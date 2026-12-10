@@ -1,3 +1,5 @@
+const crypto = require("crypto");
+
 const bcrypt = require("bcrypt");
 
 const jwt = require("jsonwebtoken");
@@ -1366,6 +1368,147 @@ const getOnlineStatus = async (req, res) => {
 
 
 // =====================================================
+// FORGOT / RESET PASSWORD (requires ADMIN_PASSWORD)
+//
+// POST /api/auth/forgot-password
+// Body: { identifier, role, adminPassword, newPassword }
+// =====================================================
+
+const forgotAttempts = {};
+const FORGOT_MAX_ATTEMPTS = 5;
+const FORGOT_LOCK_MS = 5 * 60 * 1000;
+
+function safeCompareSecret(a, b) {
+    const hashA = crypto.createHash("sha256").update(String(a)).digest();
+    const hashB = crypto.createHash("sha256").update(String(b)).digest();
+    return crypto.timingSafeEqual(hashA, hashB);
+}
+
+const forgotPassword = async (req, res) => {
+
+    try {
+
+        const configuredAdminPassword = process.env.ADMIN_PASSWORD;
+
+        if (!configuredAdminPassword) {
+            return res.status(500).json({
+                success: false,
+                message: "Admin password is not configured on the server."
+            });
+        }
+
+        const ip = req.ip;
+        const attemptRecord = forgotAttempts[ip];
+
+        if (
+            attemptRecord &&
+            attemptRecord.count >= FORGOT_MAX_ATTEMPTS &&
+            Date.now() - attemptRecord.last < FORGOT_LOCK_MS
+        ) {
+            return res.status(429).json({
+                success: false,
+                message: "Too many failed attempts. Please try again in a few minutes."
+            });
+        }
+
+        const identifier = String((req.body && req.body.identifier) || "").trim();
+        const role = String((req.body && req.body.role) || "").trim().toLowerCase();
+        const adminPassword = String((req.body && req.body.adminPassword) || "");
+        const newPassword = String((req.body && req.body.newPassword) || "");
+
+        if (!identifier || !adminPassword || !newPassword) {
+            return res.status(400).json({
+                success: false,
+                message: "Email/Phone number, admin password, and new password are required."
+            });
+        }
+
+        if (newPassword.length < 6) {
+            return res.status(400).json({
+                success: false,
+                message: "New password must be at least 6 characters long."
+            });
+        }
+
+        if (!safeCompareSecret(adminPassword, configuredAdminPassword)) {
+            forgotAttempts[ip] = {
+                count: (attemptRecord && Date.now() - attemptRecord.last < FORGOT_LOCK_MS ? attemptRecord.count : 0) + 1,
+                last: Date.now()
+            };
+            return res.status(401).json({
+                success: false,
+                message: "Invalid admin default password."
+            });
+        }
+
+        delete forgotAttempts[ip];
+
+        const querySql = identifier.includes("@")
+            ? `SELECT * FROM users WHERE email = ? LIMIT 1`
+            : `SELECT * FROM users WHERE phone = ? LIMIT 1`;
+
+        const [users] = await db.promise().query(querySql, [identifier]);
+
+        if (users.length === 0) {
+            return res.status(404).json({
+                success: false,
+                message: "No account found with this email or phone number."
+            });
+        }
+
+        const user = users[0];
+
+        if (user.is_active === 0) {
+            return res.status(403).json({
+                success: false,
+                message: user.removed_at
+                    ? "This account has been removed by an administrator."
+                    : "This account has been paused by an administrator. Please contact support."
+            });
+        }
+
+        if (role && role !== "admin") {
+            const [roles] = await db.promise().query(
+                `SELECT role FROM user_roles WHERE user_id = ?`,
+                [user.id]
+            );
+            const userRoles = roles.map(item => item.role);
+
+            if (!userRoles.includes(role)) {
+                return res.status(403).json({
+                    success: false,
+                    message: `You do not have a ${role.replace("_", " ")} account.`
+                });
+            }
+        }
+
+        const hashedPassword = await bcrypt.hash(newPassword, 10);
+
+        await db.promise().query(
+            `UPDATE users SET password = ? WHERE id = ?`,
+            [hashedPassword, user.id]
+        );
+
+        return res.status(200).json({
+            success: true,
+            message: "Password updated successfully. You can now log in with your new password."
+        });
+
+    } catch (error) {
+
+        console.error("Forgot password error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Server error while resetting password."
+        });
+
+    }
+
+};
+
+
+// =====================================================
 // EXPORT
 // =====================================================
 
@@ -1374,6 +1517,8 @@ module.exports = {
     registerUser,
 
     loginUser,
+
+    forgotPassword,
 
     getMyDistrict,
 
